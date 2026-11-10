@@ -1,0 +1,53 @@
+
+== QNX target
+QNX ofnode-qnx 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+
+== self-test on QNX
+ok   sha256(abc)
+ok   sha256(empty)
+ok   hmac-sha256 RFC4231 #2
+ok   parse HEARTBEAT v1 (python reference bytes)
+ok   v2 encode/parse with trailing-zero trim
+ok   corrupted CRC rejected
+ok   journal open
+ok   journal resumes chain after reopen
+ok   journal verifies (6 entries)
+ok   wrong key detected
+ok   edited entry on line 3 detected
+SELFTEST PASSED (line 3: content hash mismatch (edited entry))
+
+== start ofnode (SCHED_FIFO 30, heartbeat deadline 3000 ms)
+ofnode pid 987157
+
+== host: stream a 20 s field mission over MAVLink v2, heartbeat pause in the middle
+sent 160 frames to 127.0.0.1:14550
+
+== stop ofnode, show its log
+[ofnode] receive thread at SCHED_FIFO priority 30
+[ofnode] NODE_START udp 14550 deadline 3000 ms
+[ofnode] LINK_UP 10.0.2.2:58371
+[ofnode] rejected datagram (39 bytes): CRC mismatch
+[ofnode] LINK_LOST no HEARTBEAT for 3142 ms
+[ofnode] LINK_UP 10.0.2.2:58371
+[ofnode] LINK_LOST no HEARTBEAT for 3239 ms
+[ofnode] NODE_STOP frames 160 rejected 1 decode avg 1094469 ns max 84165191 ns
+frames 160 rejected 1 decode avg 1094469 ns max 84165191 ns
+
+166 /data/journal.jsonl
+
+== watchdog events in the journal
+{"seq":1,"t_mono_ns":266474105595,"rx_lat_ns":0,"src":"ofnode","frame":{"msg":"LINK_UP","detail":"10.0.2.2:58371"},"prev":"3c106448b7ef53a9c042477cbbe
+{"seq":67,"t_mono_ns":276665674056,"rx_lat_ns":0,"src":"ofnode","frame":{"msg":"LINK_LOST","detail":"no HEARTBEAT for 3142 ms"},"prev":"2087f2f9afeb7c
+{"seq":68,"t_mono_ns":279737042187,"rx_lat_ns":0,"src":"ofnode","frame":{"msg":"LINK_UP","detail":"10.0.2.2:58371"},"prev":"d81d4332c1006feea57c74fd5e
+{"seq":164,"t_mono_ns":293917223504,"rx_lat_ns":0,"src":"ofnode","frame":{"msg":"LINK_LOST","detail":"no HEARTBEAT for 3239 ms"},"prev":"546499693de10
+
+== verify the journal (hash chain + HMAC)
+OK 166 entries verified (hash chain + HMAC)
+exit 0
+
+== edit one entry (line 40) and verify again
+FAIL line 40: content hash mismatch (edited entry)
+exit 1
+
+== receive-to-journal latency, ClockCycles() (telemetry frames only)
+n=160 p50=178227 ns p95=1160915 ns max=84165190 ns

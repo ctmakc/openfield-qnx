@@ -1,19 +1,23 @@
 # QNX Global Hackathon 2026: plan to submission
 
 Deadline: 15 Dec 2026, 14:00 ET (11:00 PST) on Devpost, category **Robotics & Medical**, solo (Maksym Stepanenko, ctmakc).
-GrantOps card: eb003160. Status on 04.11: registered on Devpost, myQNX account active, code builds and passes on Linux.
+GrantOps card: eb003160. Status on 10.11: licence deployed, SDP 8.0 installed, ofnode built with qcc and run on QNX 8.0 under QEMU.
 
-## Where it stands (04.11)
+## Where it stands (10.11)
 
 | Step | State |
 |---|---|
 | Devpost registration | done 03.11 (welcome email 1a1a48da882a91d5) |
 | myQNX account | active 03.11 |
-| SDP 8.0 non-commercial licence | requested 03.11 22:21 ET, serial 911285-10379158; on 04.11 15:40 ET the License Manager still lists no products and the Software Center download asks for a deployed licence. Follow-up to QNX Licensing drafted (mail spool #acff6c14). |
-| Host build and self-test | 11/11 ok, 65-frame run verified (docs in README) |
-| Devpost project draft | blocked: "Create project" and "Start project" sit behind Google reCAPTCHA. Owner clicks once at https://devpost.com/submit-to/31083-qnx-global-hackathon/manage/submissions |
+| SDP 8.0 non-commercial licence | serial 911285-10379158 appeared in License Manager on 10.11 after a ticket to myQNX support (Martin Domingo, reply sent 10.11). Accepted and deployed to ctmakc@gmail.com the same day; status Deployed; QNX Software Center shows the key Activated |
+| SDP 8.0 install | done 10.11, `~/qnx800` (com.qnx.qnx800 8.0.0.00141T202311271501L + autopatch, qcc 12.2.0) |
+| QNX build | done 10.11: x86_64 and aarch64le, no warnings (fix: `_QNX_SOURCE` next to `_POSIX_C_SOURCE`) |
+| QEMU run (steps 4-5) | done 10.11, see `qnx/QEMU.md` and `qnx/runs/2026-11-10-qemu-x86_64/demo.log`: selftest 11/11, 160 frames, 1 CRC reject, LINK_LOST/LINK_UP, verify OK, tampered line 40 fails |
+| Host build and self-test | 11/11 ok |
+| Video (step 6) | next: record `qnx/vm/demo.sh` in a terminal (asciinema or screen capture), under 3 minutes |
+| Devpost project draft | blocked: "Create project" and "Start project" sit behind Google reCAPTCHA. Owner clicks once at https://devpost.com/submit-to/31083-qnx-global-hackathon/manage/submissions ; text below is ready to paste |
 
-## Steps once the licence appears
+## Steps (1-5 done 10.11)
 
 1. License Manager https://www.qnx.com/account/dashboard/ → tick SDP 8.0 → Accept Licenses for Selected Products → Users → Deploy → ctmakc@gmail.com → Save.
 2. Download `qnx-setup-2.0.4-202501021438-linux.run` (programid 79441), install QNX Software Center to `~/qnx/qnxsoftwarecenter`, then headless:

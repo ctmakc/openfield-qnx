@@ -41,16 +41,17 @@ Toolchain: `qcc -Vgcc_ntox86_64` / `-Vgcc_ntoaarch64le`, linked with `libsocket`
 
 ## Run on QEMU
 
-See [`qnx/QEMU.md`](qnx/QEMU.md) for the exact image build and network setup.
-In short: build an x86_64 QNX 8.0 QEMU image with `mkqnximage`, copy `ofnode`, `selftest` and a
-32-byte `device.key` to the target, then:
+See [`qnx/QEMU.md`](qnx/QEMU.md) for the SDP install, the image build and the recorded run.
+In short: `make qnx`, then `qnx/vm/make-vm.sh build && qnx/vm/make-vm.sh boot` puts `ofnode`,
+`selftest` and a 32-byte `device.key` into `/data` of an x86_64 QNX 8.0 QEMU image, and
+`qnx/vm/demo.sh` runs the whole sequence below. By hand:
 
 ```sh
 # on the QNX target
 ./selftest
 ./ofnode -p 14550 -j /data/journal.jsonl -k /data/device.key -r 30 -d 3000
 # on the host
-python3 tools/mavsim.py <target-ip> 14550 --seconds 20 --gap 5 --v2
+python3 tools/mavsim.py 127.0.0.1 14550 --seconds 20 --gap 5 --v2   # make-vm.sh forwards 14550/udp
 # back on the target
 ./ofnode -V /data/journal.jsonl -k /data/device.key
 ```
