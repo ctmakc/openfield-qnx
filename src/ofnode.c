@@ -11,6 +11,9 @@
  * latency is measured with ClockCycles(). On other POSIX hosts the same code builds with portable
  * fallbacks so the logic can be unit-tested on the development machine. */
 #define _POSIX_C_SOURCE 200809L
+#ifdef __QNX__
+#define _QNX_SOURCE /* keep QNX extensions (SIGEV_PULSE_INIT, ClockCycles) visible next to strict POSIX */
+#endif
 #include "journal.h"
 #include "mavlink_min.h"
 #include "sha256.h"
