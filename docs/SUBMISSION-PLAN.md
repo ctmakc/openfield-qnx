@@ -14,7 +14,7 @@ GrantOps card: eb003160. Status on 10.11: licence deployed, SDP 8.0 installed, o
 | QNX build | done 10.11: x86_64 and aarch64le, no warnings (fix: `_QNX_SOURCE` next to `_POSIX_C_SOURCE`) |
 | QEMU run (steps 4-5) | done 10.11, see `qnx/QEMU.md` and `qnx/runs/2026-11-10-qemu-x86_64/demo.log`: selftest 11/11, 160 frames, 1 CRC reject, LINK_LOST/LINK_UP, verify OK, tampered line 40 fails |
 | Host build and self-test | 11/11 ok |
-| Video (step 6) | next: record `qnx/vm/demo.sh` in a terminal (asciinema or screen capture), under 3 minutes |
+| Video (step 6) | done 16.11: 2:14, 1920x1080, English voice-over and burned-in subtitles, recorded live on QNX 8.0 under QEMU; local file `/data/qnx/video/openfield-qnx-demo-final.mp4` + `.srt`; not uploaded yet (see "Video" below) |
 | Devpost project draft | blocked: "Create project" and "Start project" sit behind Google reCAPTCHA. Owner clicks once at https://devpost.com/submit-to/31083-qnx-global-hackathon/manage/submissions ; text below is ready to paste |
 
 ## Steps (1-5 done 10.11)
@@ -31,6 +31,29 @@ GrantOps card: eb003160. Status on 10.11: licence deployed, SDP 8.0 installed, o
 
 Target dates: steps 1–5 within two days of the licence arriving; video and Devpost text by 01.12; submit by 10.12.
 
+## Video
+
+- File: `/data/qnx/video/openfield-qnx-demo-final.mp4` (2:14, H.264 1920x1080 + AAC), subtitles `/data/qnx/video/openfield-qnx-demo-final.srt`.
+- Rebuild (about 4 minutes, all local, free): `qnx/video/` in this branch.
+  ```sh
+  source ~/qnx800/qnxsdp-env.sh && make qnx
+  export VM_DIR=/data/qnx/vm3 QEMU=/data/qnx/qemu/qemu-system-x86_64 SSH_KEY=/data/qnx/vmkeys/vmkey
+  qnx/vm/make-vm.sh build                                   # fresh image; the 10.11 image in vm2 no longer mounts its qnx6 partitions
+  python3 qnx/video/tts.py /data/qnx/video/final           # edge-tts voice per scene (scenes.json)
+  ttyd -p 7695 -i 127.0.0.1 -o -W -t fontSize=21 python3 qnx/video/session.py /data/qnx/video/final &
+  python3 qnx/video/rec.py http://127.0.0.1:7695 /data/qnx/video/final
+  python3 qnx/video/build.py /data/qnx/video/final /data/qnx/video/openfield-qnx-demo-final.mp4
+  ```
+- Boot and the 25 s live mission are fast-forwarded (x2.5 and x2.0, labelled on screen); every other scene is real time.
+- YouTube title: `OpenField Evidence Node on QNX 8.0 (QNX Global Hackathon 2026)`; description: the tagline below + repo link; upload the `.srt` as English subtitles.
+
+## Owner checklist (only these steps need a person)
+
+1. GitHub: make `ctmakc/openfield-qnx` public (Settings → General → Danger Zone → Change visibility), after `qnx-sdp-build-1110` is merged into `main`.
+2. Devpost: one click on "Create project" at https://devpost.com/submit-to/31083-qnx-global-hackathon/manage/submissions (invisible reCAPTCHA). The agent fills in the rest from the text below.
+3. Confirm the video goes to YouTube on the Max Hacks channel (public), as with the October submissions.
+4. Final Submit before 15.12 14:00 ET; wait for the "Submission confirmed" email.
+
 ## Devpost project text (draft)
 
 **Name:** OpenField Evidence Node for QNX
@@ -43,7 +66,11 @@ Target dates: steps 1–5 within two days of the licence arriving; video and Dev
 
 **How we built it on QNX.** Receive thread at SCHED_FIFO priority; the watchdog is a kernel timer that delivers pulses to a channel (`ChannelCreate`, `timer_create`, `MsgReceivePulse`); per-frame receive-to-journal latency is measured with `ClockCycles()`; built with `qcc` for x86_64 and aarch64le and run under QEMU.
 
-**Challenges.** Keeping the decoder small and exact (CRC_EXTRA per message, v2 zero-trimmed payloads), and making the journal resume cleanly after a power cut without breaking the chain.
+**Challenges.** Keeping the decoder small and exact (CRC_EXTRA per message, v2 zero-trimmed payloads), and making the journal resume cleanly after a power cut without breaking the chain. On the tooling side, the build host has no KVM and no root: QEMU runs in pure software emulation, the stock `mkqnximage` image needed `sshd-auth` for the OpenSSH 10.4 that ships with this SDP level, and OpenSSL's CPU probe crashed sshd under `-cpu max` until we masked one feature bit.
+
+**Accomplishments.** The same C11 sources build with `qcc` for x86_64 and aarch64le without warnings and run unchanged on QNX 8.0. On the target the self-test passes 11 of 11; a 20-second mission of 160 MAVLink v2 frames yields one rejected corrupted frame, LINK_LOST and LINK_UP events from the pulse watchdog, a journal of 166 entries that verifies, and a single edited field in line 40 that verification pinpoints.
+
+**What we learned.** QNX pulses and kernel timers make a watchdog that needs no extra thread, and `ClockCycles()` gives per-frame latency for free. Under emulation the numbers are an upper bound (16.11 run: p50 168 µs, p95 1.05 ms, max 11.8 ms), so the next measurement belongs on real hardware.
 
 **What's next.** Run it on a Raspberry Pi companion computer next to a real autopilot, and anchor the journal head hash in the OpenField back office so a whole season of field work can be checked in one step.
 
