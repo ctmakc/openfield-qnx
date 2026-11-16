@@ -70,7 +70,7 @@ Target dates: steps 1–5 within two days of the licence arriving; video and Dev
 
 **Accomplishments.** The same C11 sources build with `qcc` for x86_64 and aarch64le without warnings and run unchanged on QNX 8.0. On the target the self-test passes 11 of 11; a 20-second mission of 160 MAVLink v2 frames yields one rejected corrupted frame, LINK_LOST and LINK_UP events from the pulse watchdog, a journal of 166 entries that verifies, and a single edited field in line 40 that verification pinpoints.
 
-**What we learned.** QNX pulses and kernel timers make a watchdog that needs no extra thread, and `ClockCycles()` gives per-frame latency for free. Under emulation the numbers are an upper bound (16.11 run: p50 168 µs, p95 1.05 ms, max 11.8 ms), so the next measurement belongs on real hardware.
+**What we learned.** QNX pulses and kernel timers make a watchdog that needs no extra thread, and `ClockCycles()` gives per-frame latency for free. Under emulation the numbers are an upper bound (16.11 video run: p50 158 µs, p95 388 µs, max 29.5 ms), so the next measurement belongs on real hardware.
 
 **What's next.** Run it on a Raspberry Pi companion computer next to a real autopilot, and anchor the journal head hash in the OpenField back office so a whole season of field work can be checked in one step.
 
