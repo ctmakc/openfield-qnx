@@ -9,7 +9,7 @@ GrantOps card: eb003160. Status on 10.11: licence deployed, SDP 8.0 installed, o
 |---|---|
 | Devpost registration | done 03.11 (welcome email 1a1a48da882a91d5) |
 | myQNX account | active 03.11 |
-| SDP 8.0 non-commercial licence | serial 911285-10379158 appeared in License Manager on 10.11 after a ticket to myQNX support (Martin Domingo, reply sent 10.11). Accepted and deployed to ctmakc@gmail.com the same day; status Deployed; QNX Software Center shows the key Activated |
+| SDP 8.0 non-commercial licence | serial appeared in License Manager on 10.11 after a ticket to myQNX support (Martin Domingo, reply sent 10.11). Accepted and deployed to ctmakc@gmail.com the same day; status Deployed; QNX Software Center shows the key Activated |
 | SDP 8.0 install | done 10.11, `~/qnx800` (com.qnx.qnx800 8.0.0.00141T202311271501L + autopatch, qcc 12.2.0) |
 | QNX build | done 10.11: x86_64 and aarch64le, no warnings (fix: `_QNX_SOURCE` next to `_POSIX_C_SOURCE`) |
 | QEMU run (steps 4-5) | done 10.11, see `qnx/QEMU.md` and `qnx/runs/2026-11-10-qemu-x86_64/demo.log`: selftest 11/11, 160 frames, 1 CRC reject, LINK_LOST/LINK_UP, verify OK, tampered line 40 fails |
